@@ -1,0 +1,12 @@
+[package]
+name = "go-tool"
+version = "1.0.0"
+description = "Static Go binary"
+license = "BSD-3-Clause"
+architecture = "x86_64"
+
+[build]
+commands = [
+    "CGO_ENABLED=0 GOTOOLCHAIN=local GOCACHE=\"$PWD/.yanta-build/gocache\" GOPATH=\"$PWD/.yanta-build/gopath\" go build -trimpath -o .yanta-build/go-tool .",
+    "install -Dm755 .yanta-build/go-tool \"$DESTDIR/bin/go-tool\"",
+]

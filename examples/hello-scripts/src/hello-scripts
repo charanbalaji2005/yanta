@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "Hello from hello-scripts 1.0.0"

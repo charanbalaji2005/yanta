@@ -1,0 +1,21 @@
+[package]
+name = "yanta-transaction"
+description = "Locked, journaled transactions, generations and rollback for Yanta"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+yanta-format.workspace = true
+yanta-db.workspace = true
+yanta-store.workspace = true
+yanta-security.workspace = true
+yanta-sandbox.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+libc.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

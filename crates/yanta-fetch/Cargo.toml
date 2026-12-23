@@ -1,0 +1,20 @@
+[package]
+name = "yanta-fetch"
+description = "Parallel, resumable, verified download engine for Yanta"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+tokio.workspace = true
+reqwest = { workspace = true, features = ["rustls-tls-native-roots"] }
+futures-util.workspace = true
+indicatif.workspace = true
+sha2.workspace = true
+hex.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

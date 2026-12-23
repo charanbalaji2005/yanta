@@ -1,0 +1,79 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { target: x86_64-unknown-linux-musl, arch: x86_64, cross: false }
+          - { target: aarch64-unknown-linux-musl, arch: aarch64, cross: true }
+          - { target: riscv64gc-unknown-linux-gnu, arch: riscv64, cross: true }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.target }}" }
+      - run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - if: matrix.cross
+        run: cargo install cross --locked
+      - name: Build
+        run: |
+          B=cargo; [ "${{ matrix.cross }}" = true ] && B=cross
+          $B build --release --locked --target ${{ matrix.target }} -p yanta-cli -p yanta-hub
+      - name: Package
+        run: |
+          V=${GITHUB_REF_NAME#v}; T=target/${{ matrix.target }}/release
+          mkdir -p dist pkg
+          cp $T/yan dist/yan-$V-${{ matrix.arch }}
+          cp $T/yan $T/yanta-hub packaging/yanta.sh LICENSE README.md pkg/
+          tar czf dist/yan-$V-${{ matrix.arch }}-linux.tar.gz -C pkg .
+      - uses: actions/upload-artifact@v4
+        with: { name: "dist-${{ matrix.arch }}", path: dist/ }
+
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo install cargo-deb cargo-generate-rpm --locked
+      - run: cargo build --release --locked -p yanta-cli -p yanta-hub && scripts/gen-assets.sh
+      - run: cargo deb -p yanta-cli --no-build -o dist/ && cargo generate-rpm -p crates/yanta-cli -o dist/
+      - uses: actions/upload-artifact@v4
+        with: { name: dist-packages, path: dist/ }
+
+  sign-and-publish:
+    needs: [build, packages]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - name: Sign (one Ed25519 key: SHA256SUMS for install.sh, release.json for yan self-update)
+        env:
+          YANTA_RELEASE_KEY: ${{ secrets.YANTA_RELEASE_KEY }}   # contents of a `yan key generate` .key file
+        run: |
+          umask 077; printf '%s' "$YANTA_RELEASE_KEY" > release.key
+          V=${GITHUB_REF_NAME#v}
+          cargo run --release -p yanta-sdk --example release_sign -- --key release.key --dir dist \
+            --version "$V" --base-url "https://github.com/${{ github.repository }}/releases/download/$GITHUB_REF_NAME"
+          rm -f release.key
+          # embed the public key into the installer
+          python3 - <<'PY'
+          import re
+          pem = open("dist/release-key.pem").read().strip()
+          s = open("packaging/install.sh").read()
+          s = re.sub(r"-----BEGIN PUBLIC KEY-----\nREPLACE_WITH_RELEASE_PUBLIC_KEY\n-----END PUBLIC KEY-----", pem, s)
+          open("dist/install.sh", "w").write(s)
+          PY
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

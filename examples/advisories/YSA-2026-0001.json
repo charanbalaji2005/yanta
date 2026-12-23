@@ -1,0 +1,9 @@
+{
+  "id": "YSA-2026-0001",
+  "package": "hello-c",
+  "summary": "Example advisory: versions before 1.0.1 print the wrong greeting",
+  "severity": "low",
+  "affected": "<1.0.1",
+  "fixed": "1.0.1",
+  "references": ["https://example.org/advisories/YSA-2026-0001"]
+}

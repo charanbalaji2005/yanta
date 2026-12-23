@@ -1,0 +1,19 @@
+[package]
+name = "yanta-repository"
+description = "Repository configuration, signed indexes and synchronisation for Yanta"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+yanta-format.workspace = true
+yanta-security.workspace = true
+yanta-fetch.workspace = true
+yanta-db.workspace = true
+yanta-audit.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+thiserror.workspace = true
+tempfile.workspace = true

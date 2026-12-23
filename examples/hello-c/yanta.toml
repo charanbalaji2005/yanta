@@ -1,0 +1,13 @@
+[package]
+name = "hello-c"
+version = "1.0.0"
+description = "C program built with make"
+license = "MIT"
+architecture = "x86_64"   # use --target to override; cross-compile with CC=...
+
+[compatibility]
+libc = "glibc"
+min_libc_version = "2.17"
+
+[build]
+commands = ["make install DESTDIR=\"$DESTDIR\""]

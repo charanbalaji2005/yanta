@@ -1,0 +1,85 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/yanta-cli",
+    "crates/yanta-core",
+    "crates/yanta-resolver",
+    "crates/yanta-fetch",
+    "crates/yanta-store",
+    "crates/yanta-db",
+    "crates/yanta-format",
+    "crates/yanta-backends",
+    "crates/yanta-security",
+    "crates/yanta-transaction",
+    "crates/yanta-sandbox",
+    "crates/yanta-repository",
+    "crates/yanta-builder",
+    "crates/yanta-audit",
+    "crates/yanta-sdk",
+    "crates/yanta-hub",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/yanta-pm/yanta"
+rust-version = "1.80"
+authors = ["Yanta contributors"]
+
+[workspace.dependencies]
+yanta-core = { path = "crates/yanta-core" }
+yanta-resolver = { path = "crates/yanta-resolver" }
+yanta-fetch = { path = "crates/yanta-fetch" }
+yanta-store = { path = "crates/yanta-store" }
+yanta-db = { path = "crates/yanta-db" }
+yanta-format = { path = "crates/yanta-format" }
+yanta-backends = { path = "crates/yanta-backends" }
+yanta-security = { path = "crates/yanta-security" }
+yanta-transaction = { path = "crates/yanta-transaction" }
+yanta-sandbox = { path = "crates/yanta-sandbox" }
+yanta-repository = { path = "crates/yanta-repository" }
+yanta-builder = { path = "crates/yanta-builder" }
+yanta-audit = { path = "crates/yanta-audit" }
+yanta-sdk = { path = "crates/yanta-sdk" }
+
+clap = { version = "4.5", features = ["derive", "env", "wrap_help", "string"] }
+clap_complete = "4.5"
+clap_mangen = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+sha2 = "0.10"
+hex = "0.4"
+ed25519-dalek = { version = "2.1" }
+getrandom = "0.2"
+base64 = "0.22"
+tar = { version = "0.4", default-features = false }
+zstd = { version = "0.13", default-features = false }
+rusqlite = { version = "0.32", features = ["bundled"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "io-util", "time", "sync", "net", "signal"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "http2", "stream"] }
+futures-util = "0.3"
+indicatif = "0.17"
+libc = "0.2"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+axum = { version = "0.7", default-features = false, features = ["http1", "http2", "tokio", "json", "query", "matched-path"] }
+walkdir = "2"
+tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[profile.dev]
+debug = 1
+
+[profile.dev.package."*"]
+opt-level = 1

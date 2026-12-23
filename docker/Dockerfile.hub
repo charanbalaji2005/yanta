@@ -1,0 +1,16 @@
+# Yanta Hub container image
+FROM rust:1-bookworm AS build
+WORKDIR /src
+COPY . .
+RUN cargo build --release --locked -p yanta-hub -p yanta-cli
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl tini && rm -rf /var/lib/apt/lists/* \
+ && useradd --system --home /data --shell /usr/sbin/nologin yanta
+COPY --from=build /src/target/release/yanta-hub /usr/local/bin/yanta-hub
+COPY --from=build /src/target/release/yan /usr/local/bin/yan
+COPY docker/hub-entrypoint.sh /usr/local/bin/hub-entrypoint.sh
+USER yanta
+VOLUME ["/data"]
+EXPOSE 8440
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/hub-entrypoint.sh"]

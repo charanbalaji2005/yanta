@@ -1,0 +1,12 @@
+[package]
+name = "yanta-resolver"
+description = "Backtracking dependency resolver with explanations for Yanta"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+yanta-format.workspace = true
+serde.workspace = true
+thiserror.workspace = true

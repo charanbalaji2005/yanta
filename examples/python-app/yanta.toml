@@ -1,0 +1,12 @@
+[package]
+name = "pyhello"
+version = "1.0.0"
+description = "Python script with a system dependency on python3"
+license = "MIT"
+architecture = "any"
+
+[system-dependencies]
+python3 = { debian = "python3", fedora = "python3", arch = "python", alpine = "python3", default = "python3" }
+
+[build]
+commands = ["install -Dm755 src/pyhello.py \"$DESTDIR/bin/pyhello\""]

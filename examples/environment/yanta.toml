@@ -1,0 +1,6 @@
+# A reproducible developer environment. `yan lock` writes yanta.lock with exact versions and
+# SHA-256 hashes; `yan sync` installs exactly that into ./.yanta.
+[environment.dependencies]
+rgreet = "^0.3"
+go-tool = "*"
+hello-c = ">=1.0"

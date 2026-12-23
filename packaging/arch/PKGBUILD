@@ -1,0 +1,48 @@
+# Maintainer: Yanta contributors
+pkgname=yanta
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Secure, transactional, cross-distribution package manager (yan)"
+arch=('x86_64' 'aarch64' 'riscv64')
+url="https://github.com/yanta-pm/yanta"
+license=('Apache-2.0')
+depends=('gcc-libs' 'glibc')
+optdepends=('bubblewrap: full sandboxing of package scripts and builds'
+            'graphviz: render `yan graph` output')
+makedepends=('cargo' 'clang')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('SKIP')  # replace with the release tarball checksum
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  cargo build --frozen --release -p yanta-cli -p yanta-hub
+  ./target/release/yan completions bash > yan.bash
+  ./target/release/yan completions zsh > _yan
+  ./target/release/yan completions fish > yan.fish
+  ./target/release/yan manpages man
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  cargo test --frozen --workspace
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 target/release/yan "$pkgdir/usr/bin/yan"
+  install -Dm755 target/release/yanta-hub "$pkgdir/usr/bin/yanta-hub"
+  install -Dm644 packaging/yanta.sh "$pkgdir/etc/profile.d/yanta.sh"
+  install -Dm644 yan.bash "$pkgdir/usr/share/bash-completion/completions/yan"
+  install -Dm644 _yan "$pkgdir/usr/share/zsh/site-functions/_yan"
+  install -Dm644 yan.fish "$pkgdir/usr/share/fish/vendor_completions.d/yan.fish"
+  install -Dm644 man/*.1 -t "$pkgdir/usr/share/man/man1/"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 README.md SECURITY.md -t "$pkgdir/usr/share/doc/$pkgname/"
+}

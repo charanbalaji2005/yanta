@@ -1,0 +1,16 @@
+[package]
+name = "hello-scripts"
+version = "1.0.0"
+description = "Shell tool demonstrating sandboxed lifecycle scripts"
+license = "Apache-2.0"
+architecture = "any"
+
+[install]
+exports = ["bin", "share"]
+
+[scripts]
+network = false
+timeout_secs = 30
+
+[build]
+files = { "src/hello-scripts" = "bin/hello-scripts", "README.md" = "share/doc/hello-scripts/README.md" }

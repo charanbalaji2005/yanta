@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 3 * * 1"   # weekly: long fuzzing run
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { components: "rustfmt, clippy" }
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+
+  test:
+    runs-on: ubuntu-latest   # unprivileged runner user: exercises permission handling
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install bubblewrap (full sandbox tests)
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - run: cargo test --workspace --locked
+      - name: Tests again without bubblewrap (restricted fallback)
+        run: sudo apt-get remove -y bubblewrap && cargo test --workspace --locked -p yanta-sandbox -p yanta-transaction -p yanta-cli
+      - run: cargo build --locked -p yanta-cli -p yanta-hub
+      - name: Yanta Hub end-to-end over HTTP
+        run: scripts/e2e-hub.sh target/debug
+      - name: Build, install and run the example packages (8 languages)
+        run: scripts/build-examples.sh target/debug
+      - name: Mutation fuzzing (long)
+        run: YANTA_FUZZ_ITERS=30000 cargo test --release -p yanta-format --test mutation_fuzz
+
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.80
+      - run: cargo check --workspace --locked
+
+  static-binary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: x86_64-unknown-linux-musl }
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get update && sudo apt-get install -y musl-tools
+      - run: cargo build --release --locked --target x86_64-unknown-linux-musl -p yanta-cli
+      - uses: actions/upload-artifact@v4
+        with: { name: yan-musl, path: target/x86_64-unknown-linux-musl/release/yan }
+
+  # Native adapters against real package managers, inside disposable containers.
+  # Never run native backends on the host.
+  distro-smoke:
+    needs: static-binary
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - debian:12
+          - ubuntu:24.04
+          - fedora:41
+          - rockylinux:9
+          - archlinux:latest
+          - opensuse/tumbleweed:latest
+          - alpine:3.20
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: yan-musl }
+      - name: Smoke test native backend
+        shell: sh
+        run: |
+          set -eux
+          chmod +x yan && mv yan /usr/local/bin/yan
+          yan version
+          yan --json doctor > doctor.json || true
+          cat doctor.json
+          yan --system --yes update --backend native
+          # Arch refreshes databases only together with a full upgrade (no partial upgrades)
+          if command -v pacman >/dev/null; then yan --system --yes upgrade --backend native; fi
+          yan --system --json search tree --backend native | head -c 2000
+          yan --system --dry-run --json install tree --backend native
+          yan --system --yes install tree --backend native
+          tree --version || command -v tree
+          yan --system --json list --installed --native | grep -q '"tree"'
+          yan --system --yes remove tree --backend native
+          yan --system history
+
+  nix-smoke:
+    runs-on: ubuntu-latest
+    needs: static-binary
+    steps:
+      - uses: cachix/install-nix-action@v27
+      - uses: actions/download-artifact@v4
+        with: { name: yan-musl }
+      - run: |
+          chmod +x yan
+          ./yan --dry-run --json install hello --backend native
+          ./yan --yes install hello --backend native && ~/.nix-profile/bin/hello
+
+  fuzz:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - run: cargo install cargo-fuzz
+      - run: |
+          cd fuzz
+          for t in package_open manifest constraint; do cargo +nightly fuzz run $t -- -max_total_time=300; done

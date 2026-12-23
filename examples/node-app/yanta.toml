@@ -1,0 +1,12 @@
+[package]
+name = "nodehello"
+version = "1.0.0"
+description = "Node.js script (bundle node_modules into share/ for real apps)"
+license = "MIT"
+architecture = "any"
+
+[system-dependencies]
+nodejs = { default = "nodejs" }
+
+[build]
+files = { "index.js" = "bin/nodehello" }

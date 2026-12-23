@@ -1,0 +1,17 @@
+[package]
+name = "javahello"
+version = "1.0.0"
+description = "Java application packaged as a jar plus launcher"
+license = "MIT"
+architecture = "any"
+
+[system-dependencies]
+java = { debian = "default-jre-headless", fedora = "java-21-openjdk-headless", arch = "jre-openjdk-headless", default = "java" }
+
+[build]
+commands = [
+    "mkdir -p .yanta-build/classes && javac -d .yanta-build/classes src/Hello.java",
+    "printf 'Main-Class: Hello\\n' > .yanta-build/manifest.txt && jar cfm .yanta-build/hello.jar .yanta-build/manifest.txt -C .yanta-build/classes .",
+    "install -Dm644 .yanta-build/hello.jar \"$DESTDIR/share/javahello/hello.jar\"",
+    "install -Dm755 javahello \"$DESTDIR/bin/javahello\"",
+]

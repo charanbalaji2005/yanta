@@ -1,0 +1,28 @@
+# Self-hosted Yanta Hub.
+#   docker compose -f docker/docker-compose.yml up -d
+#   docker compose -f docker/docker-compose.yml exec hub cat /data/keys/hub.pub > hub.pub
+#   yan repo add hub https://hub.example.org/repo --key hub.pub
+# Terminate TLS in front of the hub (reverse proxy); clients refuse plain HTTP except localhost.
+services:
+  hub:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.hub
+    image: yanta/hub:latest
+    environment:
+      HUB_NAME: hub
+      YANTA_LOG: info
+    ports:
+      - "127.0.0.1:8440:8440"
+    volumes:
+      - hub-data:/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8440/health"]
+      interval: 30s
+volumes:
+  hub-data:

@@ -1,0 +1,15 @@
+[package]
+name = "hello-cpp"
+version = "1.0.0"
+description = "C++ program compiled with the system compiler"
+license = "MIT"
+architecture = "x86_64"
+
+[compatibility]
+libc = "glibc"
+
+[build]
+commands = [
+    "${CXX:-c++} -O2 -std=c++17 -o .yanta-build/hello-cpp hello.cpp",
+    "install -Dm755 .yanta-build/hello-cpp \"$DESTDIR/bin/hello-cpp\"",
+]

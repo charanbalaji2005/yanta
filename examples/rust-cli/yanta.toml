@@ -1,0 +1,17 @@
+[package]
+name = "rgreet"
+version = "0.3.0"
+description = "Rust CLI built with cargo inside the Yanta sandbox"
+license = "MIT OR Apache-2.0"
+architecture = "x86_64"
+
+[compatibility]
+libc = "glibc"
+
+[build]
+# Network is off in the sandbox: vendor dependencies (`cargo vendor`) or allow network with
+# `network = true` + `yan build --network`.
+commands = [
+    "CARGO_HOME=\"$PWD/.yanta-build/cargo\" cargo build --release --offline --target-dir .yanta-build/target",
+    "install -Dm755 .yanta-build/target/release/rgreet \"$DESTDIR/bin/rgreet\"",
+]
