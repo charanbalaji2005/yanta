@@ -23,7 +23,7 @@ $ yan rollback                   # back to generation 6, atomically
 ```
 
 > **Status: 0.1 — early but working.** The native Yanta engine, repositories, Hub, security
-> model and CLI are implemented and covered by 75 automated tests (unit, integration, mutation-fuzz, doc) plus an 18-check HTTP
+> model and CLI are implemented and covered by 76 automated tests (unit, integration, mutation-fuzz, doc) plus an 18-check HTTP
 > end-to-end script. Native distribution adapters are implemented but only their command
 > generation and output parsing are unit-tested; they have not been run against every
 > distribution. See [Feature status](#feature-status). Do not rely on it for production
@@ -59,14 +59,14 @@ installing anything. You never pipe a remote script into a root shell.
 **Debian / Ubuntu** (x86_64):
 
 ```sh
-curl -fsSLO https://github.com/charanbalaji2005/yanta/releases/download/v0.1.0/yanta_0.1.0-1_amd64.deb
-sudo apt install ./yanta_0.1.0-1_amd64.deb
+curl -fsSLO https://github.com/charanbalaji2005/yanta/releases/download/v0.1.1/yanta_0.1.1-1_amd64.deb
+sudo apt install ./yanta_0.1.1-1_amd64.deb
 ```
 
 **Fedora / Rocky / RHEL** (x86_64):
 
 ```sh
-sudo dnf install https://github.com/charanbalaji2005/yanta/releases/download/v0.1.0/yanta-0.1.0-1.x86_64.rpm
+sudo dnf install https://github.com/charanbalaji2005/yanta/releases/download/v0.1.1/yanta-0.1.1-1.x86_64.rpm
 ```
 
 The `.deb` and `.rpm` files carry no package signature of their own; their hashes are in the signed
@@ -86,6 +86,15 @@ Add the profile to your `PATH` once:
 ```sh
 eval "$(yan env)"            # system scope: /var/lib/yanta/profile/bin
 eval "$(yan --user env)"     # rootless:     ~/.local/share/yanta/profile/bin
+```
+
+### Install from your distribution
+
+Per-user installs (`--user`) search only Yanta repositories by default. To install something from your
+distribution's package manager (APT, DNF, Pacman, ...), ask for the native backend:
+
+```sh
+yan install dolphin --backend native
 ```
 
 ### Use a repository

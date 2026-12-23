@@ -306,6 +306,25 @@ impl Yanta {
         }
     }
 
+    /// Per-user installs search only Yanta repositories by default. When a requested package is
+    /// in none of them, say how to ask the distribution's package manager instead.
+    fn with_native_hint(&self, e: Error, choice: BackendChoice, unknown: &[String]) -> Error {
+        use yanta_resolver::ResolveError::Unsatisfiable;
+        if choice != BackendChoice::Auto || self.layout.scope != Scope::User || unknown.is_empty() {
+            return e;
+        }
+        match (e, self.native()) {
+            (Error::Resolve(Unsatisfiable(msg)), Some(nb)) => {
+                let names = unknown.join(" ");
+                Error::Resolve(Unsatisfiable(format!(
+                    "{msg}\n  hint: per-user installs search only Yanta repositories; {names} may be available from {}. Try:\n    yan install {names} --backend native",
+                    nb.name()
+                )))
+            }
+            (e, _) => e,
+        }
+    }
+
     fn require_native(&self) -> Result<NativeBackend> {
         match self.native() {
             Some(n) => Ok(n),
@@ -799,6 +818,8 @@ impl Yanta {
             explicit.insert(l.manifest.package.name.clone());
         }
         let native_ok = self.native_allowed(choice);
+        // Names no Yanta repository knows, for a hint if solving fails.
+        let mut unknown: Vec<String> = Vec::new();
         for s in parsed.iter().filter(|s| s.local.is_none()) {
             let yanta_has = info
                 .pool
@@ -823,6 +844,9 @@ impl Yanta {
                 }
             };
             if to_yanta {
+                if !yanta_has && s.repo.is_none() {
+                    unknown.push(s.name.clone());
+                }
                 yanta_reqs.push(Dep {
                     name: s.name.clone(),
                     constraint: s.constraint.clone(),
@@ -861,15 +885,17 @@ impl Yanta {
                 .filter(|n| !replaced.contains(n))
                 .collect();
             let upgrade = Upgrade::Only(explicit.clone());
-            let sol = self.solve_yanta(
-                &info,
-                yanta_reqs,
-                keep,
-                upgrade,
-                HashSet::new(),
-                o.with_optional || self.config.general.install_optional,
-                false,
-            )?;
+            let sol = self
+                .solve_yanta(
+                    &info,
+                    yanta_reqs,
+                    keep,
+                    upgrade,
+                    HashSet::new(),
+                    o.with_optional || self.config.general.install_optional,
+                    false,
+                )
+                .map_err(|e| self.with_native_hint(e, choice, &unknown))?;
             self.diff_into_plan(
                 &mut plan,
                 &info,

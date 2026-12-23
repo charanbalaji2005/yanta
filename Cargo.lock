@@ -2378,7 +2378,7 @@ checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
 
 [[package]]
 name = "yanta-audit"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -2387,7 +2387,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-backends"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libc",
  "serde",
@@ -2398,7 +2398,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-builder"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chrono",
  "hex",
@@ -2415,7 +2415,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "clap_complete",
@@ -2431,7 +2431,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chrono",
  "libc",
@@ -2456,7 +2456,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-db"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "rusqlite",
  "serde",
@@ -2467,7 +2467,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-fetch"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "futures-util",
  "hex",
@@ -2482,7 +2482,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-format"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hex",
  "serde",
@@ -2497,7 +2497,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-hub"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "getrandom 0.2.17",
@@ -2517,7 +2517,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-repository"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -2533,7 +2533,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-resolver"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "thiserror",
@@ -2542,7 +2542,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-sandbox"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libc",
  "serde",
@@ -2552,7 +2552,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-sdk"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.22.1",
  "serde_json",
@@ -2561,7 +2561,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-security"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.22.1",
  "ed25519-dalek",
@@ -2576,7 +2576,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-store"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -2588,7 +2588,7 @@ dependencies = [
 
 [[package]]
 name = "yanta-transaction"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "libc",
  "serde",

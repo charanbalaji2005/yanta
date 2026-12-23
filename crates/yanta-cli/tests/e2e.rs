@@ -766,3 +766,35 @@ fn json_doctor_completions_and_manpages() {
     assert_eq!(code, 2);
     assert!(msg.contains("--yes"), "{msg}");
 }
+
+#[test]
+fn user_scope_hints_at_native_backend() {
+    use std::os::unix::fs::PermissionsExt;
+    let e = Env::new();
+    // a package manager is always "installed", whatever machine runs the test
+    let bin = e.base.join("fakebin");
+    fs::create_dir_all(&bin).unwrap();
+    let apt = bin.join("apt-get");
+    fs::write(&apt, "#!/bin/sh\nexit 1\n").unwrap();
+    fs::set_permissions(&apt, fs::Permissions::from_mode(0o755)).unwrap();
+    let path = format!("{}:{}", bin.display(), std::env::var("PATH").unwrap());
+    let run = |args: &[&str]| {
+        let o = e
+            .cmd(args)
+            .env_remove("YANTA_ROOT")
+            .env("PATH", &path)
+            .output()
+            .unwrap();
+        assert_eq!(o.status.code(), Some(3));
+        String::from_utf8_lossy(&o.stderr).into_owned()
+    };
+    let msg = run(&["--user", "install", "nosuchpkg"]);
+    assert!(msg.contains("no package provides nosuchpkg"), "{msg}");
+    assert!(
+        msg.contains("yan install nosuchpkg --backend native"),
+        "{msg}"
+    );
+    // an explicit backend choice gets no hint
+    let msg = run(&["--user", "install", "nosuchpkg", "--backend", "yanta"]);
+    assert!(!msg.contains("--backend native"), "{msg}");
+}
