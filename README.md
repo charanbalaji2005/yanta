@@ -88,14 +88,58 @@ eval "$(yan env)"            # system scope: /var/lib/yanta/profile/bin
 eval "$(yan --user env)"     # rootless:     ~/.local/share/yanta/profile/bin
 ```
 
-### Install from your distribution
+## Using Yanta
 
-Per-user installs (`--user`) search only Yanta repositories by default. To install something from your
-distribution's package manager (APT, DNF, Pacman, ...), ask for the native backend:
+### Install a package
+
+Pick the source with `--backend`:
+
+| Source | Command |
+|---|---|
+| Your distribution (APT, DNF, Pacman, ...) | `yan install vlc --backend native` |
+| A Yanta repository you added | `yan install ripgrep` |
+| A package file | `yan install ./hello.yanpkg` |
+
+Per-user installs (`--user`) search only Yanta repositories by default, so add `--backend native` to
+get programs from your distribution. Yanta asks for your password when the system needs it.
+
+### Everyday commands
+
+| To do this | Command |
+|---|---|
+| Find a program | `yan search vlc --backend native` |
+| Preview without changing anything | `yan --dry-run install vlc --backend native` |
+| Install a program | `yan install vlc --backend native` |
+| Remove a program | `yan remove vlc --backend native` |
+| Refresh the package lists | `yan update --backend native` |
+| Upgrade all system packages | `yan upgrade --backend native` |
+| List installed system packages | `yan list --installed --native` |
+| List packages installed by Yanta | `yan list --installed` |
+| Show past changes | `yan history` |
+| Undo the last change (Yanta packages only) | `yan rollback` |
+| Check for problems | `yan doctor` |
+| Free up cached downloads | `yan clean` |
+| Get help | `yan --help` or `yan install --help` |
+
+### Make your first package
 
 ```sh
-yan install dolphin --backend native
+yan key generate default                               # once: your signing key; keep the .key file secret
+yan init my-app                                        # creates my-app/ with a sample program
+yan build my-app
+yan install ./my-app/dist/*.yanpkg --allow-untrusted   # a local file you built yourself
+eval "$(yan --user env)"                               # put Yanta programs on your PATH
+my-app                                                 # prints: Hello from my-app!
 ```
+
+### If something goes wrong
+
+| Message | What to do |
+|---|---|
+| `no package provides X` | Add `--backend native`, or add a Yanta repository that has it |
+| `Unable to locate package X` | Run `yan update --backend native`, then check the name with `yan search` |
+| `yan: command not found` | Run `export PATH="$HOME/.local/bin:$PATH"` and add it to `~/.bashrc` |
+| `permission denied creating /var/lib/yanta` | Use `sudo` for `--system`, or drop `--system` |
 
 ### Use a repository
 
