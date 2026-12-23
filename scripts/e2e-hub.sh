@@ -5,6 +5,7 @@ set -euo pipefail
 BIN="$(cd "${1:-target/debug}" && pwd)"
 YAN="$BIN/yan"; HUB="$BIN/yanta-hub"
 WORK="$(mktemp -d)"; PORT=$((20000 + RANDOM % 20000))
+unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME XDG_STATE_HOME  # keep everything under the throwaway HOME
 export HOME="$WORK/home" YANTA_ROOT="$WORK/root" NO_COLOR=1 CI=1
 mkdir -p "$HOME"
 cleanup() { [[ -n "${HUB_PID:-}" ]] && kill "$HUB_PID" 2>/dev/null || true; rm -rf "$WORK"; }

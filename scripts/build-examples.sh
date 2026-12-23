@@ -6,6 +6,7 @@ YAN="$(cd "${1:-target/debug}" && pwd)/yan"
 SRC="$(cd "$(dirname "$0")/../examples" && pwd)"
 WORK="$(mktemp -d)"; trap 'chmod -R u+w "$WORK"; rm -rf "$WORK"' EXIT
 export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME XDG_STATE_HOME  # keep everything under the throwaway HOME
 export HOME="$WORK/home" YANTA_ROOT="$WORK/root" CI=1 NO_COLOR=1
 mkdir -p "$HOME" "$WORK/repo"
 cp -r "$SRC" "$WORK/examples"

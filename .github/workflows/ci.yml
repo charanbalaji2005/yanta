@@ -99,17 +99,20 @@ jobs:
           yan --system --yes remove tree --backend native
           yan --system history
 
+  # Runs in the Nix image: on the Ubuntu host Yanta rightly selects apt, never Nix.
   nix-smoke:
     runs-on: ubuntu-latest
     needs: static-binary
     steps:
-      - uses: cachix/install-nix-action@v27
       - uses: actions/download-artifact@v4
         with: { name: yan-musl }
       - run: |
           chmod +x yan
-          ./yan --dry-run --json install hello --backend native
-          ./yan --yes install hello --backend native && ~/.nix-profile/bin/hello
+          docker run --rm -v "$PWD/yan:/yan:ro" nixos/nix:latest sh -euxc '
+            /yan --dry-run --json install hello --backend native | grep -q nix-env
+            /yan --yes install hello --backend native
+            ~/.nix-profile/bin/hello
+          '
 
   fuzz:
     if: github.event_name == 'schedule'
