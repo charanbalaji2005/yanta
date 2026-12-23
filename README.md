@@ -43,24 +43,43 @@ $ yan rollback                   # back to generation 6, atomically
 
 ### Install `yan`
 
-From source (Rust 1.88+):
+**Quick install** (x86_64, aarch64 and riscv64; needs `curl` and OpenSSL 3+):
+
+```sh
+curl -fsSLO https://github.com/charanbalaji2005/yanta/releases/latest/download/install.sh
+less install.sh                                # optional: read it first
+sh install.sh --user                           # or: sh install.sh --system (uses sudo for the final copy)
+export PATH="$HOME/.local/bin:$PATH"           # add this line to ~/.bashrc to keep it
+yan version
+```
+
+The [installer](packaging/install.sh) checks the release's Ed25519 signature and SHA-256 before
+installing anything. You never pipe a remote script into a root shell.
+
+**Debian / Ubuntu** (x86_64):
+
+```sh
+curl -fsSLO https://github.com/charanbalaji2005/yanta/releases/download/v0.1.0/yanta_0.1.0-1_amd64.deb
+sudo apt install ./yanta_0.1.0-1_amd64.deb
+```
+
+**Fedora / Rocky / RHEL** (x86_64):
+
+```sh
+sudo dnf install https://github.com/charanbalaji2005/yanta/releases/download/v0.1.0/yanta-0.1.0-1.x86_64.rpm
+```
+
+The `.deb` and `.rpm` files carry no package signature of their own; their hashes are in the signed
+`SHA256SUMS` on the [releases page](https://github.com/charanbalaji2005/yanta/releases/latest).
+
+**From source** (Rust 1.88+):
 
 ```sh
 cargo install --path crates/yanta-cli          # installs `yan`
 cargo install --path crates/yanta-hub          # optional: the repository server
 ```
 
-Release builds come with a [verifying installer](packaging/install.sh). It downloads the release, checks
-its SHA-256 and Ed25519 signature, and only then installs. You never pipe a remote
-script into a root shell:
-
-```sh
-curl -fsSLO https://github.com/charanbalaji2005/yanta/releases/latest/download/install.sh
-less install.sh                                # read it
-sh install.sh --user                           # or: sh install.sh --system (uses sudo for the final copy)
-```
-
-`.deb`, `.rpm` and an Arch `PKGBUILD` are under [`packaging/`](packaging/).
+An Arch `PKGBUILD` is in [`packaging/arch/`](packaging/arch/).
 
 Add the profile to your `PATH` once:
 
