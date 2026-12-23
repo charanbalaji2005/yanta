@@ -42,9 +42,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with: { targets: x86_64-unknown-linux-musl }
+      - run: sudo apt-get update && sudo apt-get install -y musl-tools
       - run: cargo install cargo-deb cargo-generate-rpm --locked
-      - run: cargo build --release --locked -p yanta-cli -p yanta-hub && scripts/gen-assets.sh
-      - run: cargo deb -p yanta-cli --no-build -o dist/ && cargo generate-rpm -p crates/yanta-cli -o dist/
+      # Static binaries: the packages must also run on distributions older than this runner.
+      - name: Build .deb and .rpm
+        run: |
+          T=x86_64-unknown-linux-musl
+          cargo build --release --locked --target $T -p yanta-cli -p yanta-hub
+          scripts/gen-assets.sh target/$T/release/yan
+          mkdir -p dist
+          cargo deb -p yanta-cli --no-build --target $T -o dist/
+          cargo generate-rpm -p crates/yanta-cli --target $T -o dist/
       - uses: actions/upload-artifact@v4
         with: { name: dist-packages, path: dist/ }
 

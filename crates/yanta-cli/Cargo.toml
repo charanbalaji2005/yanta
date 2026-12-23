@@ -40,13 +40,13 @@ extended-description = "Yanta (yan) is a secure, transactional package manager w
 assets = [
     ["target/release/yan", "usr/bin/yan", "755"],
     ["target/release/yanta-hub", "usr/bin/yanta-hub", "755"],
-    ["packaging/yanta.sh", "etc/profile.d/yanta.sh", "644"],
-    ["target/assets/yan.bash", "usr/share/bash-completion/completions/yan", "644"],
-    ["target/assets/_yan", "usr/share/zsh/vendor-completions/_yan", "644"],
-    ["target/assets/yan.fish", "usr/share/fish/vendor_completions.d/yan.fish", "644"],
-    ["target/assets/man/*.1", "usr/share/man/man1/", "644"],
-    ["README.md", "usr/share/doc/yanta/README.md", "644"],
-    ["SECURITY.md", "usr/share/doc/yanta/SECURITY.md", "644"],
+    ["../../packaging/yanta.sh", "etc/profile.d/yanta.sh", "644"],
+    ["../../target/assets/yan.bash", "usr/share/bash-completion/completions/yan", "644"],
+    ["../../target/assets/_yan", "usr/share/zsh/vendor-completions/_yan", "644"],
+    ["../../target/assets/yan.fish", "usr/share/fish/vendor_completions.d/yan.fish", "644"],
+    ["../../target/assets/man/*.1", "usr/share/man/man1/", "644"],
+    ["../../README.md", "usr/share/doc/yanta/README.md", "644"],
+    ["../../SECURITY.md", "usr/share/doc/yanta/SECURITY.md", "644"],
 ]
 
 # `cargo generate-rpm -p crates/yanta-cli` (cargo-generate-rpm). Run scripts/gen-assets.sh first.
