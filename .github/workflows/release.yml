@@ -56,7 +56,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: actions/download-artifact@v4
         with: { path: dist, merge-multiple: true }
-      - name: Sign (one Ed25519 key: SHA256SUMS for install.sh, release.json for yan self-update)
+      - name: "Sign (one Ed25519 key: SHA256SUMS for install.sh, release.json for yan self-update)"
         env:
           YANTA_RELEASE_KEY: ${{ secrets.YANTA_RELEASE_KEY }}   # contents of a `yan key generate` .key file
         run: |

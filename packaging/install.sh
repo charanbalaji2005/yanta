@@ -76,7 +76,7 @@ grep "  $TARBALL\$" SHA256SUMS | $SHA -c - >/dev/null 2>&1 || die "CHECKSUM MISM
 say "checksum verified: $TARBALL"
 
 mkdir x && tar -xzf "$TARBALL" -C x --no-same-owner
-BIN="$(find x -type f -name 'yan*' -perm -u+x ! -name '*.*' | head -1)"
+BIN="$(find x -type f -name yan -perm -u+x | head -1)"
 [ -n "$BIN" ] || die "archive does not contain the yan binary"
 "$BIN" version >/dev/null || die "the downloaded binary does not run on this system"
 
