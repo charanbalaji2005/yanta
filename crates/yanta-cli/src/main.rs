@@ -178,7 +178,7 @@ fn emit<T: Serialize>(ui: &Ui, data: &T, warnings: &[String]) {
 }
 
 fn flush_warnings(y: &mut Yanta, ui: &Ui) -> Vec<String> {
-    let w: Vec<String> = y.warnings.drain(..).collect();
+    let w: Vec<String> = std::mem::take(&mut y.warnings);
     if !ui.json {
         for x in &w {
             ui.warn(x);

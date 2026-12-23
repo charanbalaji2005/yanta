@@ -114,7 +114,23 @@ pub fn which(bin: &str) -> Option<std::path::PathBuf> {
     None
 }
 
+/// Parse `getconf GNU_LIBC_VERSION` output ("glibc 2.36").
+fn parse_glibc_version(out: &str) -> Option<String> {
+    out.trim().strip_prefix("glibc ").map(|v| v.trim().into())
+}
+
 fn detect_libc() -> (String, Option<String>) {
+    // Ask the running system first: glibc distributions can also have the musl loader
+    // installed (e.g. Debian's `musl` package), so its presence alone proves nothing.
+    let glibc = Command::new("getconf")
+        .arg("GNU_LIBC_VERSION")
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .and_then(|o| parse_glibc_version(&String::from_utf8_lossy(&o.stdout)));
+    if glibc.is_some() {
+        return ("glibc".into(), glibc);
+    }
     let musl = ["/lib", "/usr/lib"].iter().any(|d| {
         std::fs::read_dir(d)
             .map(|rd| {
@@ -131,28 +147,15 @@ fn detect_libc() -> (String, Option<String>) {
         });
         return ("musl".into(), ver);
     }
-    let ver = Command::new("getconf")
-        .arg("GNU_LIBC_VERSION")
+    let ver = Command::new("ldd")
+        .arg("--version")
         .output()
         .ok()
-        .filter(|o| o.status.success())
         .and_then(|o| {
-            String::from_utf8_lossy(&o.stdout)
-                .split_whitespace()
-                .nth(1)
-                .map(|s| s.to_string())
-        })
-        .or_else(|| {
-            Command::new("ldd")
-                .arg("--version")
-                .output()
-                .ok()
-                .and_then(|o| {
-                    let s = String::from_utf8_lossy(&o.stdout).into_owned();
-                    s.lines()
-                        .next()
-                        .and_then(|l| l.split_whitespace().last().map(|v| v.to_string()))
-                })
+            let s = String::from_utf8_lossy(&o.stdout).into_owned();
+            s.lines()
+                .next()
+                .and_then(|l| l.split_whitespace().last().map(|v| v.to_string()))
         });
     ("glibc".into(), ver)
 }
@@ -320,6 +323,13 @@ mod tests {
         assert_eq!(family_of("manjaro", &[]), Family::Arch);
         assert_eq!(family_of("opensuse-tumbleweed", &[]), Family::Suse);
         assert_eq!(family_of("nixos", &[]), Family::Nix);
+    }
+
+    #[test]
+    fn glibc_version() {
+        assert_eq!(parse_glibc_version("glibc 2.36\n").as_deref(), Some("2.36"));
+        assert_eq!(parse_glibc_version("undefined\n"), None);
+        assert_eq!(parse_glibc_version(""), None);
     }
 
     #[test]

@@ -23,8 +23,8 @@ members = [
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
-repository = "https://github.com/yanta-pm/yanta"
-rust-version = "1.80"
+repository = "https://github.com/charanbalaji2005/yanta"
+rust-version = "1.88"
 authors = ["Yanta contributors"]
 
 [workspace.dependencies]

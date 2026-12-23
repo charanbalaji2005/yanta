@@ -10,7 +10,7 @@
 # needs to be piped into a shell, and only the final copy uses sudo (--system).
 set -eu
 
-REPO_URL="${YANTA_RELEASE_BASE:-https://github.com/yanta-pm/yanta/releases}"
+REPO_URL="${YANTA_RELEASE_BASE:-https://github.com/charanbalaji2005/yanta/releases}"
 VERSION="${YANTA_VERSION:-latest}"
 MODE=user
 PREFIX=""

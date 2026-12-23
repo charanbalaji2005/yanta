@@ -7,7 +7,7 @@ cargo build                      # debug
 cargo build --release            # optimized (thin LTO, stripped)
 ```
 
-Rust 1.80 or newer. Building `rusqlite` (bundled SQLite) and `zstd` needs a C compiler.
+Rust 1.88 or newer. Building `rusqlite` (bundled SQLite) and `zstd` needs a C compiler.
 
 ## Tests
 

@@ -4,7 +4,7 @@
 set -euo pipefail
 YAN="$(cd "${1:-target/debug}" && pwd)/yan"
 SRC="$(cd "$(dirname "$0")/../examples" && pwd)"
-WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
+WORK="$(mktemp -d)"; trap 'chmod -R u+w "$WORK"; rm -rf "$WORK"' EXIT
 export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
 export HOME="$WORK/home" YANTA_ROOT="$WORK/root" CI=1 NO_COLOR=1
 mkdir -p "$HOME" "$WORK/repo"

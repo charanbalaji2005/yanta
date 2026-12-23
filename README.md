@@ -23,7 +23,7 @@ $ yan rollback                   # back to generation 6, atomically
 ```
 
 > **Status: 0.1 — early but working.** The native Yanta engine, repositories, Hub, security
-> model and CLI are implemented and covered by 74 automated tests (unit, integration, mutation-fuzz, doc) plus an 18-check HTTP
+> model and CLI are implemented and covered by 75 automated tests (unit, integration, mutation-fuzz, doc) plus an 18-check HTTP
 > end-to-end script. Native distribution adapters are implemented but only their command
 > generation and output parsing are unit-tested; they have not been run against every
 > distribution. See [Feature status](#feature-status). Do not rely on it for production
@@ -43,7 +43,7 @@ $ yan rollback                   # back to generation 6, atomically
 
 ### Install `yan`
 
-From source (Rust 1.80+):
+From source (Rust 1.88+):
 
 ```sh
 cargo install --path crates/yanta-cli          # installs `yan`
@@ -55,7 +55,7 @@ its SHA-256 and Ed25519 signature, and only then installs. You never pipe a remo
 script into a root shell:
 
 ```sh
-curl -fsSLO https://github.com/yanta-pm/yanta/releases/latest/download/install.sh
+curl -fsSLO https://github.com/charanbalaji2005/yanta/releases/latest/download/install.sh
 less install.sh                                # read it
 sh install.sh --user                           # or: sh install.sh --system (uses sudo for the final copy)
 ```

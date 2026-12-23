@@ -11,7 +11,7 @@
 //!
 //! ```sh
 //! cargo run -p yanta-sdk --example release_sign -- --key release.key --dir dist --version 0.1.0 \
-//!     --base-url https://github.com/yanta-pm/yanta/releases/download/v0.1.0
+//!     --base-url https://github.com/charanbalaji2005/yanta/releases/download/v0.1.0
 //! ```
 
 use base64::Engine;
